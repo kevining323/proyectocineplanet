@@ -1,0 +1,285 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <title>Panel — Delivery Confitería (Cine JPardo)</title>
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+  <style>
+    :root{
+      --bg:#071022; --card:#0c1522; --accent:#ffcc00; --muted:#9fb0c8;
+      --success:#2dd36f; --warning:#ffb020; --danger:#ff6b6b;
+    }
+    *{box-sizing:border-box}
+    body{
+      margin:0; font-family:'Poppins',sans-serif; background:linear-gradient(180deg,#05070a,#081026); color:#e6eef8;
+      padding:20px; min-height:100vh;
+    }
+    header{display:flex;align-items:center;gap:12px;justify-content:space-between;max-width:1200px;margin:0 auto 18px}
+    .btn-back{background:rgba(255,255,255,0.03);padding:8px 12px;border-radius:8px;color:var(--muted);text-decoration:none}
+    h1{color:var(--accent);margin:0;font-size:20px}
+    .container{max-width:1200px;margin:0 auto;display:grid;grid-template-columns:1fr 420px;gap:18px}
+    @media(max-width:980px){ .container{grid-template-columns:1fr} }
+
+    .card{background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));padding:18px;border-radius:12px;border:1px solid rgba(255,255,255,0.03);box-shadow:0 8px 30px rgba(2,6,23,0.6)}
+    h2{margin:0 0 12px 0;color:var(--accent)}
+
+    .controls{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
+    .control-btn{padding:8px 10px;border-radius:8px;border:1px solid rgba(255,255,255,0.04);background:transparent;color:var(--muted);cursor:pointer}
+    .orders-list{max-height:68vh;overflow:auto;padding-right:8px}
+
+    .order{display:flex;gap:12px;padding:12px;border-radius:10px;margin-bottom:12px;background:linear-gradient(180deg, rgba(255,255,255,0.01), transparent);align-items:flex-start}
+    .meta{flex:1}
+    .meta h3{margin:0 0 6px 0;color:var(--accent)}
+    .meta .small{color:var(--muted);font-size:13px}
+    .items{margin-top:8px}
+    .items div{font-size:14px;margin:4px 0;color:#e6eef8}
+    .actions{display:flex;flex-direction:column;gap:8px;min-width:200px;align-items:flex-end}
+    .badge{display:inline-block;padding:6px 10px;border-radius:999px;font-weight:700;font-size:13px}
+    .status-proceso{background:rgba(255,176,32,0.12);color:var(--warning);border:1px solid rgba(255,176,32,0.12)}
+    .status-enviado{background:rgba(45,211,111,0.08);color:var(--success);border:1px solid rgba(45,211,111,0.06)}
+    .status-finalizado{background:rgba(255,107,107,0.06);color:var(--muted);border:1px solid rgba(255,255,255,0.03)}
+
+    .small-btn{padding:8px 10px;border-radius:8px;border:0;background:rgba(255,255,255,0.03);color:var(--muted);cursor:pointer}
+    .danger{background:transparent;border:1px solid rgba(255,255,255,0.04);color:var(--danger)}
+
+    /* modal centrado para animación */
+    .modal-overlay{
+      position:fixed;inset:0;background:rgba(0,0,0,0.75);display:none;align-items:center;justify-content:center;z-index:1200;
+    }
+    .modal-box{
+      background:linear-gradient(180deg,#081026,#0c1220);border-radius:12px;padding:28px 36px;text-align:center;box-shadow:0 20px 60px rgba(0,0,0,0.6);
+      border:1px solid rgba(255,255,255,0.04);min-width:300px;
+    }
+    .modal-box i{font-size:52px;color:var(--accent);display:block;animation:motoMove 2s linear infinite}
+    .modal-box h3{color:var(--accent);margin:12px 0}
+    .modal-box p{color:var(--muted);margin:0}
+    @keyframes motoMove{0%{transform:translateX(-12px)}50%{transform:translateX(12px)}100%{transform:translateX(-12px)}}
+
+    .new-order-form label{font-size:13px;color:var(--muted)}
+    .new-order-form select,.new-order-form input{width:100%;padding:8px;margin:4px 0;border-radius:8px;border:none;background:rgba(255,255,255,0.05);color:#fff}
+    .new-order-form button{margin-top:8px;background:var(--accent);border:none;padding:8px 12px;border-radius:8px;font-weight:600;cursor:pointer}
+    .products-list{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:8px}
+    .product-item{background:rgba(255,255,255,0.03);padding:8px;border-radius:8px;display:flex;align-items:center;justify-content:space-between}
+    .product-item label{cursor:pointer;color:#fff;font-size:14px}
+  </style>
+</head>
+<body>
+  <header>
+    <div><a href="index.html" class="btn-back">← Volver</a></div>
+    <h1>Panel Delivery — Confitería Cine JPardo</h1>
+    <div style="font-size:13px;color:var(--muted)">Admin • Revisa y actualiza pedidos</div>
+  </header>
+
+  <div class="container">
+    <section class="card">
+      <h2>Registrar nuevo pedido</h2>
+      <form id="newOrderForm" class="new-order-form">
+        <label>Cliente:</label>
+        <input type="text" id="clienteNombre" placeholder="Nombre del cliente" required>
+        <label>Teléfono:</label>
+        <input type="text" id="clienteTelefono" placeholder="Número de contacto" required>
+        <label>Dirección:</label>
+        <input type="text" id="clienteDireccion" placeholder="Dirección de entrega" required>
+
+        <label>Productos:</label>
+        <div class="products-list" id="productosList"></div>
+
+        <label>Total (S/):</label>
+        <input type="number" id="totalPedido" readonly>
+
+        <label>Método de pago:</label>
+        <select id="metodoPago">
+          <option>Yape</option>
+          <option>Plin</option>
+          <option>Tarjeta</option>
+          <option>Efectivo</option>
+        </select>
+        <button type="submit">Agregar pedido</button>
+      </form>
+
+      <hr style="margin:18px 0;border-color:rgba(255,255,255,0.06)">
+
+      <h2>Pedidos recibidos</h2>
+      <div class="controls">
+        <button class="control-btn" data-filter="">Todos</button>
+        <button class="control-btn" data-filter="En proceso">En proceso</button>
+        <button class="control-btn" data-filter="Enviado">Enviado</button>
+        <button class="control-btn" data-filter="Finalizado">Finalizado</button>
+        <button id="refreshBtn" class="control-btn">🔄 Refrescar</button>
+      </div>
+
+      <div class="orders-list" id="ordersList"></div>
+    </section>
+
+    <aside class="card">
+      <h2>Resumen</h2>
+      <div class="stats">
+        <div><strong id="totalPedidos">0</strong> Total pedidos</div>
+        <div><strong id="procesoCount">0</strong> En proceso</div>
+        <div><strong id="enviadoCount">0</strong> Enviado</div>
+        <div><strong id="finalCount">0</strong> Finalizado</div>
+      </div>
+    </aside>
+  </div>
+
+  <!-- Modal animado -->
+  <div class="modal-overlay" id="modalOverlay">
+    <div class="modal-box">
+      <i>🏍️</i>
+      <h3>Pedido en camino…</h3>
+      <p>Se ha marcado como <strong id="modalStatusText">Enviado</strong>.</p>
+    </div>
+  </div>
+
+  <footer style="text-align:center;margin-top:20px;color:var(--muted);font-size:13px">
+    © 2025 Cine JPardo — Panel administrativo
+  </footer>
+
+  <script>
+    const STORAGE_KEY = 'confiteriaPedidos_v1';
+    const productosDisponibles = [
+      {nombre:"Canchita mediana", precio:8},
+      {nombre:"Canchita grande", precio:12},
+      {nombre:"Gaseosa", precio:6},
+      {nombre:"Hotdog", precio:9},
+      {nombre:"Nachos", precio:10},
+      {nombre:"Chocolate", precio:5},
+      {nombre:"Combo Pareja", precio:20},
+      {nombre:"Agua", precio:4}
+    ];
+
+    const productosList = document.getElementById('productosList');
+    const totalPedidoEl = document.getElementById('totalPedido');
+    const form = document.getElementById('newOrderForm');
+    const modalOverlay = document.getElementById('modalOverlay');
+    const modalStatusText = document.getElementById('modalStatusText');
+
+    const ordersList = document.getElementById('ordersList');
+    const totalPedidosEl = document.getElementById('totalPedidos');
+    const procesoCountEl = document.getElementById('procesoCount');
+    const enviadoCountEl = document.getElementById('enviadoCount');
+    const finalCountEl = document.getElementById('finalCount');
+
+    let currentFilter = '';
+
+    // Crear lista de productos
+    productosDisponibles.forEach((p,i)=>{
+      const div=document.createElement('div');
+      div.className='product-item';
+      div.innerHTML=`
+        <label><input type="checkbox" value="${i}" data-precio="${p.precio}"> ${p.nombre}</label>
+        <span>S/ ${p.precio}</span>`;
+      productosList.appendChild(div);
+    });
+
+    function calcularTotal(){
+      const checks=document.querySelectorAll('#productosList input:checked');
+      let total=0;
+      checks.forEach(c=>total+=parseFloat(c.dataset.precio));
+      totalPedidoEl.value=total.toFixed(2);
+    }
+    productosList.onchange=calcularTotal;
+
+    function readOrders(){ return JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]'); }
+    function saveOrders(list){ localStorage.setItem(STORAGE_KEY, JSON.stringify(list)); }
+
+    form.addEventListener('submit', e=>{
+      e.preventDefault();
+      const pedidos = readOrders();
+      const cliente = {
+        nombre: form.clienteNombre.value.trim(),
+        telefono: form.clienteTelefono.value.trim(),
+        direccion: form.clienteDireccion.value.trim()
+      };
+      const seleccionados = [...document.querySelectorAll('#productosList input:checked')];
+      const productos = seleccionados.map(chk=>{
+        const p = productosDisponibles[parseInt(chk.value)];
+        return {nombre:p.nombre, precio:p.precio, qty:1};
+      });
+      const total = productos.reduce((a,b)=>a+b.precio,0);
+      const nuevo = {
+        id: Date.now(),
+        cliente,
+        productos,
+        total,
+        metodoPago: form.metodoPago.value,
+        status: 'En proceso',
+        createdAt: new Date().toISOString()
+      };
+      pedidos.push(nuevo);
+      saveOrders(pedidos);
+      renderOrders();
+      form.reset();
+      totalPedidoEl.value='0.00';
+      alert('Pedido añadido correctamente.');
+    });
+
+    function renderOrders(){
+      const orders = readOrders().slice().reverse();
+      totalPedidosEl.textContent = orders.length;
+      procesoCountEl.textContent = orders.filter(o=>o.status==='En proceso').length;
+      enviadoCountEl.textContent = orders.filter(o=>o.status==='Enviado').length;
+      finalCountEl.textContent = orders.filter(o=>o.status==='Finalizado').length;
+
+      ordersList.innerHTML = '';
+      const filtered = orders.filter(o=>!currentFilter || o.status===currentFilter);
+      if(filtered.length===0){ ordersList.innerHTML='<p style="color:var(--muted);text-align:center">No hay pedidos.</p>'; return; }
+
+      filtered.forEach(o=>{
+        const div=document.createElement('div');
+        div.className='order';
+        const badgeClass=o.status==='En proceso'?'status-proceso':(o.status==='Enviado'?'status-enviado':'status-finalizado');
+        const itemsHtml=(o.productos||[]).map(it=>`<div>${it.nombre} — S/ ${it.precio.toFixed(2)}</div>`).join('');
+        div.innerHTML=`
+          <div class="meta">
+            <h3>${o.cliente?.direccion||'—'}</h3>
+            <div class="small">Cliente: ${o.cliente?.nombre||''} | Tel: ${o.cliente?.telefono||''}</div>
+            <div class="items">${itemsHtml}</div>
+            <div><strong>Total: S/ ${o.total.toFixed(2)}</strong></div>
+            <div class="small">Pago: ${o.metodoPago}</div>
+          </div>
+          <div class="actions">
+            <div class="badge ${badgeClass}">${o.status}</div>
+            <button class="small-btn" onclick="advanceStatus(${o.id})">Siguiente</button>
+            <button class="small-btn danger" onclick="deleteOrder(${o.id})">Eliminar</button>
+          </div>`;
+        ordersList.appendChild(div);
+      });
+    }
+
+    function advanceStatus(id){
+      const list=readOrders();
+      const idx=list.findIndex(x=>x.id===id);
+      if(idx===-1)return;
+      const o=list[idx];
+      if(o.status==='En proceso'){o.status='Enviado';showModal('Enviado');}
+      else if(o.status==='Enviado'){o.status='Finalizado';}
+      else return;
+      saveOrders(list);renderOrders();
+    }
+
+    function deleteOrder(id){
+      if(!confirm('¿Eliminar este pedido?'))return;
+      const list=readOrders().filter(x=>x.id!==id);
+      saveOrders(list);renderOrders();
+    }
+
+    function showModal(status){
+      modalStatusText.textContent=status;
+      modalOverlay.style.display='flex';
+      setTimeout(()=>modalOverlay.style.display='none',3500);
+    }
+
+    document.querySelectorAll('.control-btn[data-filter]').forEach(btn=>{
+      btn.onclick=()=>{currentFilter=btn.dataset.filter;renderOrders();}
+    });
+    document.getElementById('refreshBtn').onclick=renderOrders;
+
+    window.advanceStatus=advanceStatus;
+    window.deleteOrder=deleteOrder;
+
+    renderOrders();
+  </script>
+</body>
+</html>

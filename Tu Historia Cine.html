@@ -1,0 +1,280 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <title>🎥 Tu Historia en el Cine</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Poppins', sans-serif;
+      background: radial-gradient(circle at top, #0a0f1d, #05080e 80%);
+      color: #eaeff7;
+      margin: 0;
+      padding: 20px;
+      min-height: 100vh;
+    }
+
+    h1 {
+      text-align: center;
+      font-weight: 600;
+      font-size: 2.2rem;
+      margin-bottom: 15px;
+      color: #ffcc00;
+      text-shadow: 0 0 10px rgba(255, 204, 0, 0.5);
+    }
+
+    section {
+      max-width: 700px;
+      margin: 0 auto;
+    }
+
+    form {
+      background: rgba(255,255,255,0.07);
+      border-radius: 15px;
+      padding: 20px;
+      box-shadow: 0 0 15px rgba(255,255,255,0.1);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      backdrop-filter: blur(6px);
+    }
+
+    input, textarea {
+      background: rgba(255,255,255,0.08);
+      border: none;
+      border-radius: 8px;
+      padding: 10px;
+      color: #fff;
+      resize: none;
+      font-size: 0.95rem;
+      transition: 0.3s;
+    }
+
+    input:focus, textarea:focus {
+      outline: none;
+      background: rgba(255,255,255,0.15);
+      box-shadow: 0 0 6px #ffcc00;
+    }
+
+    button {
+      background: linear-gradient(45deg, #ffcc00, #ff9900);
+      color: #000;
+      border: none;
+      padding: 10px;
+      font-weight: 600;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: 0.3s;
+    }
+
+    button:hover {
+      transform: scale(1.05);
+      box-shadow: 0 0 10px #ffcc00;
+    }
+
+    #history {
+      margin-top: 25px;
+    }
+
+    .item {
+      background: rgba(255,255,255,0.05);
+      border-radius: 12px;
+      padding: 15px;
+      margin-bottom: 10px;
+      box-shadow: 0 0 8px rgba(255,255,255,0.05);
+      transition: 0.3s;
+    }
+
+    .item:hover {
+      transform: scale(1.01);
+      background: rgba(255,255,255,0.08);
+    }
+
+    .item strong {
+      font-size: 1.1rem;
+      color: #ffcc00;
+    }
+
+    .item button {
+      background: rgba(255,255,255,0.15);
+      border: none;
+      padding: 6px 12px;
+      border-radius: 6px;
+      color: #fff;
+      cursor: pointer;
+      margin-right: 5px;
+      transition: 0.3s;
+    }
+
+    .item button:hover {
+      background: #ff3b3b;
+    }
+
+    h2 {
+      text-align: center;
+      margin-top: 40px;
+      color: #ffcc00;
+    }
+
+    p {
+      text-align: center;
+    }
+
+    canvas {
+      display: block;
+      margin: 20px auto;
+      background: rgba(255,255,255,0.03);
+      border-radius: 10px;
+      box-shadow: 0 0 6px rgba(255,255,255,0.1);
+    }
+
+    @media (max-width: 600px) {
+      form, .item {
+        font-size: 0.9rem;
+      }
+      h1 { font-size: 1.6rem; }
+    }
+  </style>
+</head>
+
+<body>
+  <h1>🎬 Tu Historia en el Cine</h1>
+
+  <section>
+    <form id="movieForm">
+      <input id="title" type="text" placeholder="🎞️ Título de la película" required />
+      <input id="date" type="date" />
+      <input id="genre" type="text" placeholder="🎭 Género" />
+      <input id="rating" type="number" min="0" max="10" step="0.5" placeholder="⭐ Calificación" />
+      <textarea id="notes" placeholder="📝 Notas o actores..."></textarea>
+      <button type="submit">🎟️ Guardar película</button>
+    </form>
+  </section>
+
+  <section id="history"></section>
+
+  <h2>📊 Resumen de tu experiencia</h2>
+  <p>Total vistas: <span id="totalSeen">0</span></p>
+  <p>Promedio: <span id="avgRating">—</span></p>
+  <p>Favorito: <span id="favGenre">—</span></p>
+  <canvas id="genreChart" width="360" height="120"></canvas>
+
+  <script>
+    const LS_KEY = 'cineHistory_v1';
+    let data = JSON.parse(localStorage.getItem(LS_KEY) || '[]');
+    const form = document.getElementById('movieForm');
+    const titleI = document.getElementById('title');
+    const dateI = document.getElementById('date');
+    const genreI = document.getElementById('genre');
+    const ratingI = document.getElementById('rating');
+    const notesI = document.getElementById('notes');
+    const historyEl = document.getElementById('history');
+    const totalSeenEl = document.getElementById('totalSeen');
+    const avgRatingEl = document.getElementById('avgRating');
+    const favGenreEl = document.getElementById('favGenre');
+    const genreChart = document.getElementById('genreChart');
+
+    form.addEventListener('submit', e => {
+      e.preventDefault();
+      addMovie();
+    });
+
+    function addMovie() {
+      const title = titleI.value.trim();
+      if (!title) return alert('Agrega un título.');
+      const entry = {
+        id: Date.now(),
+        title,
+        date: dateI.value || new Date().toISOString().slice(0,10),
+        genre: genreI.value || "Desconocido",
+        rating: ratingI.value ? Number(ratingI.value) : null,
+        notes: notesI.value.trim()
+      };
+      data.unshift(entry);
+      save();
+      renderList();
+      updateSummary();
+      form.reset();
+    }
+
+    function save(){ localStorage.setItem(LS_KEY, JSON.stringify(data)); }
+
+    function renderList(){
+      historyEl.innerHTML = '';
+      if(data.length===0){ historyEl.innerHTML = '<p style="text-align:center;opacity:0.8;">🍿 Aún no tienes películas registradas.</p>'; return; }
+      data.forEach(el=>{
+        const item = document.createElement('div');
+        item.className='item';
+        item.innerHTML = `
+          <strong>${escapeHtml(el.title)}</strong> — ${el.genre} — ⭐${el.rating||'—'}
+          <br><small>${el.date}</small><br>${escapeHtml(el.notes||'')}
+          <br>
+          <button onclick="editItem(${el.id})">✏️ Editar</button>
+          <button onclick="deleteItem(${el.id})">🗑️ Eliminar</button>
+        `;
+        historyEl.appendChild(item);
+      });
+    }
+
+    function escapeHtml(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+
+    function editItem(id){
+      const it = data.find(x=>x.id===id); if(!it) return;
+      const newTitle = prompt('Editar título', it.title); if(newTitle===null) return; it.title = newTitle.trim() || it.title;
+      const newGenre = prompt('Género', it.genre); if(newGenre) it.genre = newGenre;
+      const newRating = prompt('Calificación (0-10)', it.rating===null?'':it.rating);
+      it.rating = newRating!==null && newRating!=='' ? Number(newRating) : null;
+      save(); renderList(); updateSummary();
+    }
+
+    function deleteItem(id){ 
+      if(confirm('¿Eliminar este registro?')){
+        data = data.filter(x=>x.id!==id);
+        save(); renderList(); updateSummary();
+      }
+    }
+
+    function updateSummary(){
+      totalSeenEl.textContent = data.length;
+      const ratings = data.filter(d=>d.rating!==null).map(d=>d.rating);
+      avgRatingEl.textContent = ratings.length? (Math.round((ratings.reduce((a,b)=>a+b,0)/ratings.length)*10)/10) : '—';
+      const counts = {};
+      for(const d of data){ counts[d.genre] = (counts[d.genre]||0)+1; }
+      const fav = Object.keys(counts).sort((a,b)=>counts[b]-counts[a])[0] || '—';
+      favGenreEl.textContent = fav;
+      drawChart(counts);
+    }
+
+    function drawChart(counts){
+      const ctx = genreChart.getContext('2d');
+      const keys = Object.keys(counts);
+      genreChart.width = 360; genreChart.height = 120;
+      ctx.clearRect(0,0,genreChart.width,genreChart.height);
+      if(keys.length===0) return;
+      const max = Math.max(...Object.values(counts));
+      const gap = 12; const barW = (genreChart.width - (keys.length+1)*gap)/keys.length;
+      keys.forEach((k,i)=>{
+        const h = (counts[k]/max) * (genreChart.height - 30);
+        const x = gap + i*(barW+gap);
+        const y = genreChart.height - h - 20;
+        const grad = ctx.createLinearGradient(x, y, x, y + h);
+        grad.addColorStop(0, '#ffcc00');
+        grad.addColorStop(1, '#ff8800');
+        ctx.fillStyle = grad;
+        ctx.fillRect(x,y,barW,h);
+        ctx.fillStyle = '#fff';
+        ctx.font = '11px Poppins';
+        ctx.textAlign='center';
+        ctx.fillText(k, x + barW/2, genreChart.height - 6);
+      });
+    }
+
+    renderList();
+    updateSummary();
+
+    window.editItem = editItem; 
+    window.deleteItem = deleteItem;
+  </script>
+</body>
+</html>

@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>🍿 Delivery Confitería - Cine Express</title>
+  <style>
+    :root{
+      --bg:#1c1c1c;
+      --accent:#ff1744;
+      --accent-2:#ffd166;
+      --card:#2c2c2c;
+      --muted:#cbd5e1;
+      --success:#00e676;
+    }
+    *{box-sizing:border-box}
+    body{
+      font-family:"Poppins",sans-serif;
+      background:linear-gradient(180deg,#0f1724,#060b12);
+      color:#fff;
+      margin:0;
+      padding:0;
+    }
+    header{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:12px;
+      background:var(--accent);
+      padding:12px 18px;
+      color:#fff;
+    }
+    .header-left{display:flex;align-items:center;gap:12px}
+    .btn-volver{
+      display:inline-flex;
+      align-items:center;
+      gap:8px;
+      background:rgba(0,0,0,0.15);
+      color:#fff;
+      padding:8px 12px;
+      border-radius:8px;
+      text-decoration:none;
+      font-weight:600;
+    }
+    .btn-volver:hover{background:rgba(0,0,0,0.25)}
+    header h1{margin:0;font-size:18px}
+    main{display:flex;flex-direction:column;align-items:center;padding:22px;gap:20px}
+    .productos{
+      display:grid;
+      grid-template-columns:repeat(auto-fit,minmax(200px,1fr));
+      gap:16px;
+      width:92%;
+      max-width:1100px;
+    }
+    .producto{
+      background:var(--card);
+      border-radius:12px;
+      padding:12px;
+      text-align:center;
+      box-shadow:0 6px 18px rgba(0,0,0,0.5);
+    }
+    .producto img{width:100%;height:140px;object-fit:cover;border-radius:8px}
+    .producto h3{margin:10px 0 6px;color:var(--accent-2)}
+    .producto p{margin:0 0 10px;color:var(--muted)}
+    .producto button{
+      background:var(--accent);
+      color:#fff;border:0;padding:8px 12px;border-radius:8px;cursor:pointer;font-weight:600;
+    }
+    .producto button:hover{opacity:0.95}
+    .carrito{
+      background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));
+      border-radius:12px;
+      padding:16px;
+      width:92%;
+      max-width:720px;
+      box-shadow:0 8px 30px rgba(2,6,23,0.6);
+    }
+    .carrito h2{text-align:center;color:var(--accent-2);margin:0 0 8px}
+    ul#listaCarrito{list-style:none;padding:0;margin:8px 0;max-height:220px;overflow:auto}
+    ul#listaCarrito li{display:flex;justify-content:space-between;padding:8px;border-radius:8px;background:rgba(255,255,255,0.02);margin-bottom:8px}
+    .direccion,.pago{display:flex;flex-direction:column;gap:8px;margin-top:10px}
+    input, select{
+      padding:10px;border-radius:10px;border:1px solid rgba(255,255,255,0.04);background:transparent;color:inherit;
+    }
+    .btn-pedido{
+      margin-top:12px;
+      width:100%;
+      padding:12px;
+      border-radius:10px;
+      border:0;
+      cursor:pointer;
+      font-weight:800;
+      color:#071022;
+      background:linear-gradient(90deg,var(--accent-2),#ff9f3b);
+    }
+    .btn-pedido:active{transform:translateY(1px)}
+    .btn-volver-2{
+      margin-top:8px;
+      display:inline-block;
+      padding:8px 12px;border-radius:10px;background:transparent;border:1px solid rgba(255,255,255,0.06);color:var(--muted);text-decoration:none;
+    }
+
+    .modal-overlay{
+      position:fixed;inset:0;
+      background:rgba(0,0,0,0.8);
+      display:none;
+      align-items:center;
+      justify-content:center;
+      z-index:9999;
+    }
+    .modal{
+      background:rgba(12,21,34,0.98);
+      color:var(--muted);
+      border-radius:14px;padding:28px;text-align:center;width:320px;box-shadow:0 20px 60px rgba(0,0,0,0.6);
+      border:1px solid rgba(255,255,255,0.04);
+    }
+    .modal i{font-size:48px;color:var(--accent-2);display:block;animation:moveMoto 2s linear infinite;margin-bottom:8px}
+    .modal h3{color:var(--accent-2);margin:6px 0}
+    @keyframes moveMoto{
+      0%{transform:translateX(-12px)}
+      50%{transform:translateX(12px)}
+      100%{transform:translateX(-12px)}
+    }
+
+    footer{padding:18px;text-align:center;color:var(--muted);font-size:13px}
+    @media(max-width:760px){
+      header{padding:10px}
+      .modal{width:90%}
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="header-left">
+      <a href="index.html" class="btn-volver" title="Volver al inicio" aria-label="Volver al inicio">← Volver</a>
+      <h1>🍿 Delivery — Cine Express</h1>
+    </div>
+    <div style="font-size:13px;color:rgba(255,255,255,0.9)">Pide tu confitería a casa • Métodos: Yape, Plin, Tarjeta, Efectivo</div>
+  </header>
+
+  <main>
+    <section class="productos" id="listaProductos">
+      <!-- Productos -->
+      <div class="producto">
+        <img src="cancha.jpg" alt="Cancha Grande">
+        <h3>Cancha Grande</h3>
+        <p>S/ 12.00</p>
+        <button onclick="agregarProducto('Cancha Grande', 12)">Agregar</button>
+      </div>
+
+      <div class="producto">
+        <img src="gaseosa.jpg" alt="Gaseosa Grande">
+        <h3>Gaseosa Grande</h3>
+        <p>S/ 8.00</p>
+        <button onclick="agregarProducto('Gaseosa Grande', 8)">Agregar</button>
+      </div>
+
+      <div class="producto">
+        <img src="chocolate.jpg" alt="Chocolate">
+        <h3>Chocolate</h3>
+        <p>S/ 6.00</p>
+        <button onclick="agregarProducto('Chocolate', 6)">Agregar</button>
+      </div>
+
+      <div class="producto">
+        <img src="nachos.jpg" alt="Nachos con queso">
+        <h3>Nachos con queso</h3>
+        <p>S/ 10.00</p>
+        <button onclick="agregarProducto('Nachos con queso', 10)">Agregar</button>
+      </div>
+
+      <div class="producto">
+        <img src="combo.jpg" alt="Combo Pareja">
+        <h3>Combo Pareja</h3>
+        <p>S/ 25.00</p>
+        <button onclick="agregarProducto('Combo Pareja', 25)">Agregar</button>
+      </div>
+    </section>
+
+    <section class="carrito" aria-live="polite">
+      <h2>🛒 Tu Pedido</h2>
+
+      <ul id="listaCarrito" aria-label="Lista de productos añadidos"></ul>
+      <h3>Total: S/ <span id="total">0.00</span></h3>
+
+      <div class="direccion">
+        <!-- 🔹 Nuevo campo: Nombre -->
+        <label for="nombre">Nombre del cliente:</label>
+        <input id="nombre" type="text" placeholder="Ej: Juan Pérez" aria-label="Nombre del cliente">
+
+        <label for="direccion">Dirección de entrega:</label>
+        <input id="direccion" type="text" placeholder="Ej: Av. Los Olivos 123, Lima" aria-label="Dirección de entrega">
+
+        <label for="telefono">Teléfono de contacto:</label>
+        <input id="telefono" type="text" placeholder="Ej: 987654321" aria-label="Teléfono de contacto">
+      </div>
+
+      <div class="pago">
+        <label for="pago">Método de pago:</label>
+        <select id="pago" aria-label="Método de pago">
+          <option value="">Seleccione una opción</option>
+          <option value="Yape">📱 Yape</option>
+          <option value="Plin">💳 Plin</option>
+          <option value="Tarjeta">💳 Tarjeta</option>
+          <option value="Efectivo">💵 Efectivo</option>
+        </select>
+      </div>
+
+      <a href="index.html" class="btn-volver-2" rel="noopener">← Volver al inicio</a>
+
+      <button class="btn-pedido" id="btnPedido">Realizar Pedido</button>
+    </section>
+  </main>
+
+  <div class="modal-overlay" id="modalOverlay" role="dialog" aria-hidden="true">
+    <div class="modal" role="document">
+      <i class="fa-solid fa-motorcycle" aria-hidden="true">🏍️</i>
+      <h3>🚴 ¡Pedido en camino!</h3>
+      <p style="color:var(--muted);margin-top:8px">Tu pedido está siendo preparado y saldrá pronto del cine.</p>
+    </div>
+  </div>
+
+  <footer>© 2025 Cine JPardo — Delivery de confitería</footer>
+
+  <script>
+    const STORAGE_KEY = 'confiteriaPedidos_v1';
+    let carrito = [];
+
+    const listaCarritoEl = document.getElementById('listaCarrito');
+    const totalEl = document.getElementById('total');
+    const btnPedido = document.getElementById('btnPedido');
+    const modalOverlay = document.getElementById('modalOverlay');
+
+    function agregarProducto(nombre, precio){
+      carrito.push({nombre, precio});
+      renderCarrito();
+    }
+
+    function renderCarrito(){
+      listaCarritoEl.innerHTML = '';
+      let total = 0;
+      carrito.forEach((item) => {
+        total += item.precio;
+        const li = document.createElement('li');
+        li.innerHTML = `<span>${escapeHtml(item.nombre)}</span><strong>S/ ${item.precio.toFixed(2)}</strong>`;
+        listaCarritoEl.appendChild(li);
+      });
+      totalEl.textContent = total.toFixed(2);
+    }
+
+    function escapeHtml(s){ 
+      return String(s).replace(/[&<>]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"}[c])); 
+    }
+
+    btnPedido.addEventListener('click', ()=>{
+      const nombre = document.getElementById('nombre').value.trim(); // 🔹 Nuevo campo
+      const direccion = document.getElementById('direccion').value.trim();
+      const telefono = document.getElementById('telefono').value.trim();
+      const metodo = document.getElementById('pago').value;
+
+      if(!nombre || !direccion || !telefono || !metodo || carrito.length===0){
+        alert('Por favor completa nombre, dirección, teléfono, método de pago y agrega productos.');
+        return;
+      }
+
+      const nuevoPedido = {
+        id: Date.now(),
+        cliente: {
+          nombre, // 🔹 Nuevo valor
+          direccion,
+          telefono
+        },
+        productos: carrito.map(p=>({nombre:p.nombre, precio:p.precio})),
+        total: carrito.reduce((s,i)=>s+i.precio,0),
+        metodoPago: metodo,
+        status: 'En proceso',
+        createdAt: new Date().toISOString()
+      };
+
+      const pedidos = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+      pedidos.push(nuevoPedido);
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(pedidos));
+
+      modalOverlay.style.display = 'flex';
+      modalOverlay.setAttribute('aria-hidden','false');
+
+      setTimeout(()=>{
+        modalOverlay.style.display = 'none';
+        modalOverlay.setAttribute('aria-hidden','true');
+        alert(`Pedido realizado por ${nombre}. ¡Gracias! 🚴\nTu pedido está en camino.`);
+        carrito = [];
+        renderCarrito();
+        document.getElementById('nombre').value = '';
+        document.getElementById('direccion').value = '';
+        document.getElementById('telefono').value = '';
+        document.getElementById('pago').value = '';
+      }, 4000);
+    });
+
+    renderCarrito();
+  </script>
+</body>
+</html>
